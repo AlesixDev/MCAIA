@@ -271,6 +271,7 @@ type generateBody struct {
 	Style    string  `json:"style"`
 	FPS      int     `json:"fps"`
 	Optimize bool    `json:"optimize"`
+	Practice bool    `json:"practice"`
 }
 
 func (s *Server) handleGenerateAnimation(w http.ResponseWriter, r *http.Request) {
@@ -304,12 +305,15 @@ func (s *Server) handleGenerateAnimation(w http.ResponseWriter, r *http.Request)
 		Style:     body.Style,
 		FPS:       body.FPS,
 		Optimize:  body.Optimize,
+		Practice:  body.Practice,
 	})
 
 	if err != nil {
 		switch {
 		case errors.Is(err, store.ErrProjectNotFound):
 			writeError(w, http.StatusNotFound, "project not found", nil)
+		case errors.Is(err, pipeline.ErrUnknownMove):
+			writeError(w, http.StatusUnprocessableEntity, "that one needs Ollama. Without it I can idle, walk, run, jump, wave, punch, dance, nod, shake my head or look around", nil)
 		case errors.Is(err, ai.ErrEngineUnavailable):
 			writeError(w, http.StatusServiceUnavailable, "local ai engine unavailable", err.Error())
 		default:

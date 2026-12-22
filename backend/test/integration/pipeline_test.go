@@ -3,6 +3,7 @@ package integration
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"strings"
 	"testing"
 
@@ -177,6 +178,57 @@ func TestAPresetRescuesAFailedModel(t *testing.T) {
 
 	if len(output.Warnings) == 0 {
 		t.Fatalf("the user must be told a preset was used")
+	}
+}
+
+type offlineEngine struct{ brokenEngine }
+
+func (offlineEngine) Generate(ctx context.Context, request ai.Request) (*motion.Plan, error) {
+	return nil, ai.ErrEngineUnavailable
+}
+
+func TestPracticeAnswersWithoutAnEngine(t *testing.T) {
+	space := setup(t, offlineEngine{})
+
+	output, err := space.flow.Generate(context.Background(), pipeline.GenerateInput{
+		ProjectID: space.project.ID,
+		Prompt:    "wave at me",
+		Practice:  true,
+	})
+
+	if err != nil {
+		t.Fatalf("practice: %v", err)
+	}
+
+	if output.Engine != "practice" || len(output.Animation.Bones) == 0 {
+		t.Fatalf("got engine %q with %d bones, want a practice move", output.Engine, len(output.Animation.Bones))
+	}
+}
+
+func TestPracticeRefusesWhatItDoesNotKnow(t *testing.T) {
+	space := setup(t, offlineEngine{})
+
+	_, err := space.flow.Generate(context.Background(), pipeline.GenerateInput{
+		ProjectID: space.project.ID,
+		Prompt:    "juggle three lanterns",
+		Practice:  true,
+	})
+
+	if !errors.Is(err, pipeline.ErrUnknownMove) {
+		t.Fatalf("got %v, want ErrUnknownMove", err)
+	}
+}
+
+func TestAnOfflineEngineIsNeverHidden(t *testing.T) {
+	space := setup(t, offlineEngine{})
+
+	_, err := space.flow.Generate(context.Background(), pipeline.GenerateInput{
+		ProjectID: space.project.ID,
+		Prompt:    "wave at me",
+	})
+
+	if !errors.Is(err, ai.ErrEngineUnavailable) {
+		t.Fatalf("got %v, want ErrEngineUnavailable", err)
 	}
 }
 

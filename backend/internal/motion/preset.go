@@ -45,7 +45,7 @@ var presets = []preset{
 	},
 	{
 		name:  "wave",
-		words: []string{"wave", "hello", "greet", "salud"},
+		words: []string{"wave", "hello", "greet", "salud", "hola"},
 		build: func(roles map[string]Role) []Move {
 			arm := firstArm(roles)
 
@@ -56,6 +56,8 @@ var presets = []preset{
 			return []Move{
 				{Target: arm, Motion: KindPose, Axis: "z", Amplitude: 95, Cycles: 1},
 				{Target: arm, Motion: KindSwing, Axis: "z", Amplitude: 18, Cycles: 3},
+				{Target: "head", Motion: KindSwing, Axis: "z", Amplitude: 6, Cycles: 1},
+				{Target: "body", Motion: KindBob, Axis: "y", Amplitude: 0.4, Cycles: 2},
 			}
 		},
 	},
@@ -64,10 +66,30 @@ var presets = []preset{
 		words: []string{"jump", "hop", "leap", "salt"},
 		build: func(roles map[string]Role) []Move {
 			return []Move{
-				{Target: "body", Motion: KindBob, Axis: "y", Amplitude: 3, Cycles: 1},
-				{Target: "legs", Motion: KindSwing, Axis: "x", Amplitude: 20, Cycles: 1},
-				{Target: "arms", Motion: KindSwing, Axis: "x", Amplitude: -25, Cycles: 1},
+				{Target: "body", Motion: KindBob, Axis: "y", Amplitude: 2, Cycles: 1, Phase: 0.75, Offset: 1},
+				{Target: "legs", Motion: KindSwing, Axis: "x", Amplitude: 20, Cycles: 1, Phase: 0.75},
+				{Target: "arms", Motion: KindSwing, Axis: "x", Amplitude: 40, Cycles: 1, Phase: 0.25},
 			}
+		},
+	},
+	{
+		name:  "dance",
+		words: []string{"dance", "bail", "party"},
+		build: func(roles map[string]Role) []Move {
+			return []Move{
+				{Target: "body", Motion: KindBob, Axis: "y", Amplitude: 0.8, Cycles: 4},
+				{Target: "body", Motion: KindTwist, Axis: "y", Amplitude: 18, Cycles: 2},
+				{Target: "arms", Motion: KindSwing, Axis: "x", Amplitude: 45, Cycles: 2, Alternate: true},
+				{Target: "legs", Motion: KindSwing, Axis: "x", Amplitude: 18, Cycles: 2, Alternate: true},
+				{Target: "head", Motion: KindSwing, Axis: "z", Amplitude: 10, Cycles: 2},
+			}
+		},
+	},
+	{
+		name:  "look",
+		words: []string{"look", "mira", "search"},
+		build: func(roles map[string]Role) []Move {
+			return []Move{{Target: "head", Motion: KindTwist, Axis: "y", Amplitude: 38, Cycles: 1}}
 		},
 	},
 	{
@@ -94,6 +116,19 @@ var presets = []preset{
 			}
 		},
 	},
+}
+
+// Known tells whether a preset covers what the prompt asks for.
+func Known(prompt string) bool {
+	lowered := strings.ToLower(prompt)
+
+	for _, item := range presets {
+		if containsAny(lowered, item.words) {
+			return true
+		}
+	}
+
+	return false
 }
 
 func Fallback(prompt, name string, length float64, loop animation.LoopMode, roles map[string]Role) *Plan {
@@ -173,6 +208,8 @@ func gait(legs, arms, bob float64) []Move {
 		{Target: "legs", Motion: KindSwing, Axis: "x", Amplitude: legs, Cycles: 1, Alternate: true},
 		{Target: "arms", Motion: KindSwing, Axis: "x", Amplitude: arms, Cycles: 1, Phase: 0.5, Alternate: true},
 		{Target: "body", Motion: KindBob, Axis: "y", Amplitude: bob, Cycles: 2},
+		{Target: "body", Motion: KindTwist, Axis: "y", Amplitude: legs / 7, Cycles: 1},
+		{Target: "head", Motion: KindTwist, Axis: "y", Amplitude: -legs / 7, Cycles: 1},
 	}
 }
 

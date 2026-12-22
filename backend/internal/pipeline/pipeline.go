@@ -17,7 +17,11 @@ const (
 	defaultDuration = 1.0
 	defaultAttempts = 2
 	defaultFPS      = 20
+	practiceEngine  = "practice"
 )
+
+// ErrUnknownMove means practice mode has no preset for the prompt.
+var ErrUnknownMove = errors.New("pipeline: no practice move for this prompt")
 
 type Pipeline struct {
 	store    *store.Store
@@ -38,6 +42,7 @@ type GenerateInput struct {
 	Style     string
 	FPS       int
 	Optimize  bool
+	Practice  bool
 }
 
 type GenerateOutput struct {
@@ -77,6 +82,10 @@ func (p *Pipeline) Generate(ctx context.Context, input GenerateInput) (*Generate
 		Loop:     input.Loop,
 		Style:    input.Style,
 		FPS:      input.FPS,
+	}
+
+	if input.Practice {
+		return p.practice(project, input)
 	}
 
 	var lastErr error
@@ -177,6 +186,23 @@ func uniqueName(name string, project *store.Project) string {
 	}
 }
 
+// practice answers from the built-in presets, so the chat works without a local model.
+func (p *Pipeline) practice(project *store.Project, input GenerateInput) (*GenerateOutput, error) {
+	if !motion.Known(input.Prompt) {
+		return nil, ErrUnknownMove
+	}
+
+	output, err := p.fallback(project, input, nil)
+	if err != nil {
+		return nil, err
+	}
+
+	output.Engine = practiceEngine
+	output.Warnings = nil
+
+	return output, nil
+}
+
 func (p *Pipeline) fallback(
 	project *store.Project,
 	input GenerateInput,
@@ -205,6 +231,12 @@ func (p *Pipeline) fallback(
 		}
 	}
 
+	removed := 0
+
+	if input.Optimize {
+		removed = animation.Optimize(draft, 1)
+	}
+
 	draft.Name = uniqueName(draft.Name, project)
 
 	if err := p.store.SaveAnimation(project.ID, draft); err != nil {
@@ -213,6 +245,7 @@ func (p *Pipeline) fallback(
 
 	return &GenerateOutput{
 		Animation: draft,
+		Removed:   removed,
 		Warnings: []animation.Issue{{
 			Path:    "engine",
 			Message: "the model did not return a usable plan, so this comes from a built-in preset",
