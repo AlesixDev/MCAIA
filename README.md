@@ -1,12 +1,14 @@
 <div align="center">
-  <img src="./frontend/public/logo.png" alt="" width="96" />
+  <img src="./.github/logo.svg" alt="" width="104" />
   <h1>MCAIA</h1>
-  <p><b>Animate Minecraft models by describing the motion, with a model that runs on your own machine.</b></p>
-  <p>Drop in a Blockbench project, a glTF or an OBJ, say what you want it to do, and get keyframes back — validated against the rig, ready to open in Blockbench.</p>
-  <sub>Go · Next.js · Ollama · nothing leaves your machine</sub>
+  <p><b>Describe a motion and watch your Minecraft model do it.</b></p>
+  <p>Drop in a Blockbench project, a glTF or an OBJ, say what it should do, and get keyframes back, ready to open in Blockbench. The AI runs on your own machine.</p>
   <p>
-    <a href="https://github.com/AlesixDev/MCAIA/actions/workflows/ci.yml"><img src="https://github.com/AlesixDev/MCAIA/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
-    <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT" /></a>
+    <a href="https://github.com/AlesixDev/MCAIA/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/AlesixDev/MCAIA/ci.yml?branch=main&amp;label=CI&amp;logo=githubactions&amp;labelColor=161616&amp;logoColor=white" alt="CI" /></a>
+    <img src="https://img.shields.io/badge/Go-1.26%2B-303030?logo=go&amp;labelColor=161616&amp;color=303030&amp;logoColor=white" alt="Go 1.26+" />
+    <img src="https://img.shields.io/badge/Next.js-16-303030?logo=nextdotjs&amp;labelColor=161616&amp;color=303030&amp;logoColor=white" alt="Next.js 16" />
+    <a href="https://ollama.com"><img src="https://img.shields.io/badge/Ollama-local-303030?logo=ollama&amp;labelColor=161616&amp;color=303030&amp;logoColor=white" alt="Runs locally with Ollama" /></a>
+    <a href="./LICENSE"><img src="https://img.shields.io/badge/License-MIT-303030?labelColor=161616&amp;color=303030&amp;logoColor=white" alt="MIT license" /></a>
   </p>
   <img src="./docs/screenshots/chat.png" alt="A model playing its walk cycle next to the chat that animates it" />
 </div>
