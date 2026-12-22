@@ -4,7 +4,6 @@ import { FormEvent, useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import { Credentials } from "@/lib/auth";
-import { Mood } from "@/lib/reactions";
 import { Field } from "@/components/auth/field";
 
 export type Mode = "login" | "register";
@@ -32,13 +31,11 @@ export function AuthForm({
   pending,
   error,
   onModeChange,
-  onMood,
   onSubmit,
 }: {
   pending: boolean;
   error: string | null;
   onModeChange: () => void;
-  onMood: (mood: Mood) => void;
   onSubmit: (mode: Mode, credentials: Credentials) => Promise<boolean>;
 }) {
   const reduced = useReducedMotion();
@@ -70,7 +67,7 @@ export function AuthForm({
   }
 
   return (
-    <form onSubmit={submit} onBlur={() => onMood("calm")} className="grid gap-4">
+    <form onSubmit={submit} className="grid gap-4">
       <div className="pb-1 text-center">
         <h1 className="text-[26px] font-bold leading-tight tracking-[-0.03em]">{title}</h1>
         <p className="mt-1 text-[14px] text-muted">{text}</p>
@@ -83,7 +80,6 @@ export function AuthForm({
         required
         autoComplete="email"
         placeholder="you@example.com"
-        onFocus={() => onMood("reading")}
         onChange={setEmail}
       />
 
@@ -104,7 +100,6 @@ export function AuthForm({
               maxLength={24}
               autoComplete="username"
               placeholder="blockhead"
-              onFocus={() => onMood("reading")}
               onChange={setUsername}
             />
           </motion.div>
@@ -119,7 +114,6 @@ export function AuthForm({
         minLength={8}
         autoComplete={mode === "login" ? "current-password" : "new-password"}
         hint={mode === "register" ? "At least 8 characters." : undefined}
-        onFocus={() => onMood("hiding")}
         onChange={setPassword}
       />
 
