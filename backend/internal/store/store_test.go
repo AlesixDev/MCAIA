@@ -155,3 +155,32 @@ func TestDeletingAProjectRemovesItsAnimations(t *testing.T) {
 		t.Fatalf("animations should cascade, %d left", remaining)
 	}
 }
+
+func TestRenameKeepsUpdatedAtReadable(t *testing.T) {
+	db, err := database.Open(t.TempDir())
+	if err != nil {
+		t.Fatalf("open: %v", err)
+	}
+
+	defer db.Close()
+
+	projects := New(db)
+
+	project, err := projects.Create("user-1", "golem", "bbmodel", skeleton(), nil, []byte(`{}`))
+	if err != nil {
+		t.Fatalf("create: %v", err)
+	}
+
+	if err := projects.Rename(project.ID, "guardian"); err != nil {
+		t.Fatalf("rename: %v", err)
+	}
+
+	items, err := projects.List("user-1")
+	if err != nil {
+		t.Fatalf("list: %v", err)
+	}
+
+	if len(items) != 1 || items[0].Name != "guardian" || items[0].UpdatedAt.IsZero() {
+		t.Fatalf("got %+v, want guardian with a readable updated_at", items)
+	}
+}

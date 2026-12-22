@@ -171,7 +171,7 @@ func (s *Store) Delete(id string) error {
 func (s *Store) Rename(id, name string) error {
 	result, err := s.db.Exec(
 		`UPDATE projects SET name = ?, updated_at = ? WHERE id = ?`,
-		name, time.Now().UTC(), id,
+		name, time.Now().UTC().Format(timeLayout), id,
 	)
 
 	if err != nil {
