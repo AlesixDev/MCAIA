@@ -1,4 +1,5 @@
 <div align="center">
+  <img src="./frontend/public/logo.png" alt="" width="96" />
   <h1>MCAIA</h1>
   <p><b>Animate Minecraft models by describing the motion, with a model that runs on your own machine.</b></p>
   <p>Drop in a Blockbench project, a glTF or an OBJ, say what you want it to do, and get keyframes back — validated against the rig, ready to open in Blockbench.</p>
@@ -10,31 +11,31 @@
   <img src="./docs/screenshots/chat.png" alt="A model playing its walk cycle next to the chat that animates it" />
 </div>
 
-## Features
+## <img src=".github/icons/layout-grid.svg" width="20" height="20" alt="" /> Features
 
-**Import**
+<img src=".github/icons/file-up.svg" width="16" height="16" alt="" /> **Import**
 - Blockbench `.bbmodel` with its hierarchy, pivots, box UV and embedded textures
 - glTF and GLB read for real: mesh geometry, node hierarchy and the embedded image
 - Wavefront OBJ, with the `.mtl` and its texture when you upload them alongside
 - Block units converted to Blockbench pixels, and rotated cubes recovered as oriented boxes rather than inflated bounding boxes
 
-**Generation**
+<img src=".github/icons/sparkles.svg" width="16" height="16" alt="" /> **Generation**
 - The model never writes raw keyframes: it describes the motion as a list of moves, and the engine turns each one into curves
 - Moves take a time window, so a dance is a sequence of beats instead of one long oscillation
 - Follow-through, anticipation and overshoot added by the engine
 - Every plan is repaired and validated against the rig before it becomes an animation: unknown bones are dropped, directions corrected, loops closed
 
-**Rig safety**
+<img src=".github/icons/bone.svg" width="16" height="16" alt="" /> **Rig safety**
 - Translations move the whole character, never one loose cube
 - Skin overlays stay welded to the limb they wrap
 - Per-part limits applied to the combined result, not just to each move
 
-**Export**
+<img src=".github/icons/file-down.svg" width="16" height="16" alt="" /> **Export**
 - `.bbmodel` with the animations embedded and the animators bound to their bones
 - Bedrock `.animation.json` and GeckoLib
 - Non-animatable source formats promoted so Blockbench actually shows the Animate tab
 
-**Interface**
+<img src=".github/icons/message-circle.svg" width="16" height="16" alt="" /> **Interface**
 - Chat beside the model: each answer is a clip you can play, inspect keyframe by keyframe and export
 - The model is drawn flat from its own textures, from the front, at an angle or from the side
 - Three example models, ready to animate without importing anything
@@ -49,7 +50,7 @@
 |---|---|
 | ![Light theme](./docs/screenshots/light.png) | ![Library](./docs/screenshots/library.png) |
 
-## Getting started
+## <img src=".github/icons/download.svg" width="20" height="20" alt="" /> Getting started
 
 Requires **Go 1.26+**, **Node 20+** and an [Ollama](https://ollama.com) instance with a model pulled.
 
@@ -93,7 +94,7 @@ cd frontend && npm run build
 | `fmt` | `go fmt ./...` |
 | `clean` | Remove the binary and `dist/` |
 
-## Configuration
+## <img src=".github/icons/sliders-horizontal.svg" width="20" height="20" alt="" /> Configuration
 
 Every key is an environment variable read at startup, with a working default.
 
@@ -111,7 +112,7 @@ Every key is an environment variable read at startup, with a working default.
 
 The frontend reads `NEXT_PUBLIC_API_URL`, defaulting to `http://127.0.0.1:8787`.
 
-## How a prompt becomes keyframes
+## <img src=".github/icons/wand-sparkles.svg" width="20" height="20" alt="" /> How a prompt becomes keyframes
 
 The model is never asked for numbers on a timeline. It is asked for a **plan**: a list of moves, each one a target, a motion type, an axis, an amplitude, a number of cycles, and the window of the clip it occupies.
 
@@ -131,7 +132,7 @@ That plan then goes through four stages before it is an animation:
 
 Windows are what make a routine possible. Without them every move ran the whole clip, so any two dances came out as the same oscillation with different numbers.
 
-## Architecture
+## <img src=".github/icons/layers.svg" width="20" height="20" alt="" /> Architecture
 
 ```
 .
@@ -185,7 +186,7 @@ Windows are what make a routine possible. Without them every move ran the whole 
 
 Registration, login, logout, profile and avatars live under `/api/v1/auth`, `/api/v1/me` and `/api/v1/avatars`.
 
-## Getting a model in
+## <img src=".github/icons/box.svg" width="20" height="20" alt="" /> Getting a model in
 
 **`.bbmodel` is the format that loses nothing.** Geometry, hierarchy, pivots, box UV and the texture all travel inside a single file, and the export path reuses your original document rather than rebuilding it.
 
@@ -193,7 +194,7 @@ Registration, login, logout, profile and avatars live under `/api/v1/auth`, `/ap
 
 **OBJ loses the most, by design.** It stores no hierarchy and no pivots, so every group arrives as a loose bone pivoted at the centre of its own geometry — which means animating it pulls the model apart. Textures need the `.mtl` and the image uploaded alongside the `.obj`. Prefer either of the other two.
 
-## Limitations
+## <img src=".github/icons/triangle-alert.svg" width="20" height="20" alt="" /> Limitations
 
 **Quality is bounded by the model you run.** The engine guarantees the animation is structurally sound: nothing detaches, limits hold, loops close. Whether the choreography is any *good* comes from the model choosing amplitudes and windows, and a 14B running locally has a ceiling.
 
@@ -203,7 +204,7 @@ Registration, login, logout, profile and avatars live under `/api/v1/auth`, `/ap
 
 **Face UVs are taken as an axis-aligned rectangle.** Correct for box-shaped models, which is everything here; a flipped or rotated face mapping is not preserved.
 
-## Development
+## <img src=".github/icons/terminal.svg" width="20" height="20" alt="" /> Development
 
 ```sh
 cd backend
@@ -222,7 +223,7 @@ Every push and pull request runs the same thing in CI: `gofmt`, `go vet`, `go bu
 
 `internal/importer` covers the oriented-box recovery against known rotations, including an elongated box where picking the three shortest edges gives the wrong answer. `internal/motion` covers windows, the blend at section edges, overlay pruning, follow-through, combined limits, and that a body translation moves every root so the model stays in one piece. `test/integration` covers the whole path from a Blockbench file to a Bedrock timeline, including that generating twice does not overwrite the first animation.
 
-## Tech stack
+## <img src=".github/icons/cpu.svg" width="20" height="20" alt="" /> Tech stack
 
 | Layer | Technology |
 |---|---|
@@ -232,7 +233,7 @@ Every push and pull request runs the same thing in CI: `gofmt`, `go vet`, `go bu
 | Preview | 2D canvas, matching Blockbench's axis and sign conventions |
 | Formats | Blockbench, Bedrock, GeckoLib, glTF, OBJ |
 
-## License
+## <img src=".github/icons/info.svg" width="20" height="20" alt="" /> License
 
 MIT — see [LICENSE](./LICENSE).
 
