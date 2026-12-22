@@ -1,34 +1,55 @@
 "use client";
 
 import { FormEvent, useState } from "react";
-import { AnimatePresence, motion } from "motion/react";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 
 import { Credentials } from "@/lib/auth";
-import { cn } from "@/lib/utils";
+import { Mood } from "@/lib/reactions";
+import { Field } from "@/components/auth/field";
 
 export type Mode = "login" | "register";
 
-const field =
-  "h-9 w-full rounded-lg border border-line bg-transparent px-3 text-[13px] text-body outline-none transition-colors placeholder:text-faint hover:border-line-strong focus:border-accent/60";
+const copy = {
+  login: {
+    title: "Welcome back",
+    text: "Your models and animations are waiting.",
+    action: "Sign in",
+    question: "New here?",
+    other: "Create an account",
+  },
+  register: {
+    title: "Create your account",
+    text: "Keep your models and animations together.",
+    action: "Create account",
+    question: "Already have an account?",
+    other: "Sign in",
+  },
+};
+
+const ease = { duration: 0.24, ease: [0.16, 1, 0.3, 1] } as const;
 
 export function AuthForm({
   pending,
   error,
   onModeChange,
+  onMood,
   onSubmit,
 }: {
   pending: boolean;
   error: string | null;
   onModeChange: () => void;
+  onMood: (mood: Mood) => void;
   onSubmit: (mode: Mode, credentials: Credentials) => Promise<boolean>;
 }) {
+  const reduced = useReducedMotion();
   const [mode, setMode] = useState<Mode>("login");
   const [email, setEmail] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const { title, text, action, question, other } = copy[mode];
 
-  function switchTo(next: Mode) {
-    setMode(next);
+  function switchMode() {
+    setMode(mode === "login" ? "register" : "login");
     onModeChange();
   }
 
@@ -49,106 +70,90 @@ export function AuthForm({
   }
 
   return (
-    <div className="flex flex-col">
-      <h2 className="text-center text-[15px] font-semibold tracking-tight">
-        {mode === "login" ? "Welcome back" : "Create your account"}
-      </h2>
-
-      <div className="mt-4 flex gap-1 rounded-lg bg-surface-sunken p-1">
-        {(["login", "register"] as Mode[]).map((option) => (
-          <button
-            key={option}
-            onClick={() => switchTo(option)}
-            className={cn(
-              "relative flex-1 rounded-md px-3 py-1.5 text-[12.5px] transition-colors",
-              mode === option ? "text-body" : "text-muted hover:text-body",
-            )}
-          >
-            {mode === option ? (
-              <motion.span
-                layoutId="auth-tab"
-                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-                className="absolute inset-0 rounded-md bg-surface shadow-[0_1px_2px_rgb(0_0_0/0.15)]"
-              />
-            ) : null}
-
-            <span className="relative">{option === "login" ? "Sign in" : "Sign up"}</span>
-          </button>
-        ))}
+    <form onSubmit={submit} onBlur={() => onMood("calm")} className="grid gap-4">
+      <div className="pb-1 text-center">
+        <h1 className="text-[26px] font-bold leading-tight tracking-[-0.03em]">{title}</h1>
+        <p className="mt-1 text-[14px] text-muted">{text}</p>
       </div>
 
-      <form onSubmit={submit} className="flex flex-col gap-3 pt-5">
-        <input
-          type="email"
-          value={email}
-          required
-          autoComplete="email"
-          placeholder="you@example.com"
-          onChange={(event) => setEmail(event.target.value)}
-          className={field}
-        />
+      <Field
+        label="Email"
+        type="email"
+        value={email}
+        required
+        autoComplete="email"
+        placeholder="you@example.com"
+        onFocus={() => onMood("reading")}
+        onChange={setEmail}
+      />
 
-        <AnimatePresence initial={false}>
-          {mode === "register" ? (
-            <motion.div
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto" }}
-              exit={{ opacity: 0, height: 0 }}
-              transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
-              className="overflow-hidden"
-            >
-              <input
-                value={username}
-                required
-                minLength={3}
-                maxLength={24}
-                autoComplete="username"
-                placeholder="Username"
-                onChange={(event) => setUsername(event.target.value)}
-                className={field}
-              />
-            </motion.div>
-          ) : null}
-        </AnimatePresence>
+      <AnimatePresence initial={false}>
+        {mode === "register" ? (
+          <motion.div
+            initial={reduced ? false : { opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={reduced ? undefined : { opacity: 0, height: 0 }}
+            transition={ease}
+            className="-mx-1 px-1 [overflow:clip] [overflow-clip-margin:4px]"
+          >
+            <Field
+              label="Username"
+              value={username}
+              required
+              minLength={3}
+              maxLength={24}
+              autoComplete="username"
+              placeholder="blockhead"
+              onFocus={() => onMood("reading")}
+              onChange={setUsername}
+            />
+          </motion.div>
+        ) : null}
+      </AnimatePresence>
 
-        <input
-          type="password"
-          value={password}
-          required
-          minLength={8}
-          autoComplete={mode === "login" ? "current-password" : "new-password"}
-          placeholder="Password"
-          onChange={(event) => setPassword(event.target.value)}
-          className={field}
-        />
+      <Field
+        label="Password"
+        type="password"
+        value={password}
+        required
+        minLength={8}
+        autoComplete={mode === "login" ? "current-password" : "new-password"}
+        hint={mode === "register" ? "At least 8 characters." : undefined}
+        onFocus={() => onMood("hiding")}
+        onChange={setPassword}
+      />
 
-        <AnimatePresence>
-          {error ? (
-            <motion.p
-              initial={{ opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0 }}
-              className="rounded-lg border border-bad/30 bg-bad/[0.08] px-3 py-2 text-[12px] text-bad"
-            >
-              {error}
-            </motion.p>
-          ) : null}
-        </AnimatePresence>
-
-        <button
-          type="submit"
-          disabled={pending}
-          className="mt-1 flex h-9 items-center justify-center rounded-lg bg-accent text-[13px] font-medium text-accent-foreground transition-all hover:brightness-110 disabled:bg-line-strong disabled:text-faint"
+      {error ? (
+        <motion.p
+          key={error}
+          role="alert"
+          initial={reduced ? false : { opacity: 0, y: -6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={ease}
+          className="rounded-sm bg-bad/10 px-3.5 py-2.5 text-[13px] text-bad"
         >
-          {pending ? "One moment…" : mode === "login" ? "Sign in" : "Create account"}
-        </button>
+          {error}
+        </motion.p>
+      ) : null}
 
-        <p className="text-center text-[11px] leading-relaxed text-muted">
-          {mode === "login"
-            ? "Your models and animations stay tied to your account."
-            : "At least 8 characters. You can add a photo afterwards."}
-        </p>
-      </form>
-    </div>
+      <button
+        type="submit"
+        disabled={pending}
+        className="mt-1 h-11 rounded-lg bg-accent text-[14.5px] font-semibold text-accent-foreground transition active:scale-[0.98] hover:opacity-90 disabled:opacity-50"
+      >
+        {pending ? "One moment…" : action}
+      </button>
+
+      <p className="text-center text-[13px] text-muted">
+        {question}{" "}
+        <button
+          type="button"
+          onClick={switchMode}
+          className="font-medium text-body underline decoration-line-strong underline-offset-4 transition-colors hover:decoration-body"
+        >
+          {other}
+        </button>
+      </p>
+    </form>
   );
 }
