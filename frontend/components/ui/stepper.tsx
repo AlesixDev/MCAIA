@@ -81,12 +81,12 @@ export function Stepper({
   }
 
   const button =
-    "flex h-full w-6 items-center justify-center text-muted transition-colors hover:bg-surface-sunken hover:text-body disabled:opacity-40 disabled:hover:bg-transparent";
+    "flex h-full w-6 items-center justify-center text-muted transition-colors hover:text-body disabled:opacity-40 disabled:hover:bg-transparent";
 
   return (
     <div
       className={cn(
-        "flex h-7 items-center rounded-lg border border-line transition-colors hover:border-line-strong focus-within:border-accent/60",
+        "flex h-8 items-center rounded-lg bg-surface-sunken focus-within:ring-2 focus-within:ring-accent",
         disabled && "opacity-50",
       )}
     >
@@ -131,10 +131,10 @@ export function Stepper({
               bump(event.key === "ArrowUp" ? 1 : -1, event.shiftKey);
             }
           }}
-          className="w-[30px] bg-transparent text-right font-mono text-[11.5px] text-body outline-none"
+          className="w-[30px] bg-transparent text-right font-mono text-[12.5px] text-body outline-none"
         />
 
-        {suffix ? <span className="font-mono text-[11.5px] text-muted">{suffix}</span> : null}
+        {suffix ? <span className="font-mono text-[12.5px] text-muted">{suffix}</span> : null}
       </div>
 
       <button

@@ -35,52 +35,45 @@ function IconButton({
   );
 }
 
-export function Header() {
+export function Header({ title, tabs }: { title?: string; tabs?: React.ReactNode }) {
   const workspace = useWorkspaceContext();
   const { sidebarOpen, setSidebarOpen } = useShell();
   const pathname = usePathname();
   const [dark, setDark] = useState(true);
 
   useEffect(() => {
-    const stored = window.localStorage.getItem("mcaia-theme");
-
-    setDark(stored ? stored === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches);
+    setDark(document.documentElement.classList.contains("dark"));
   }, []);
 
-  useEffect(() => {
-    document.documentElement.classList.toggle("dark", dark);
-    window.localStorage.setItem("mcaia-theme", dark ? "dark" : "light");
-  }, [dark]);
+  function toggleTheme() {
+    window.localStorage.setItem("mcaia-theme", dark ? "light" : "dark");
+    document.documentElement.classList.toggle("dark", !dark);
+    setDark(!dark);
+  }
 
-  const { projectId, rig, selected, animations } = workspace;
+  const { projectId, selected, animations } = workspace;
   const inspecting = Boolean(projectId) && pathname.split("/").length > 3;
   const target = selected ?? animations[0]?.name ?? null;
-  const inspectorHref = projectId
+  const inspectorHref = projectId && pathname.startsWith("/p/")
     ? inspecting
       ? `/p/${projectId}`
       : `/p/${projectId}/${encodeURIComponent(target ?? "")}`
     : null;
 
   return (
-    <header className="flex h-[52px] shrink-0 items-center gap-3 px-4">
+    <header className="flex h-[60px] shrink-0 items-center gap-3 px-5">
       {sidebarOpen ? null : (
         <IconButton label="Show sidebar" onClick={() => setSidebarOpen(true)}>
           <PanelLeftOpen size={16} />
         </IconButton>
       )}
 
-      {rig ? (
-        <span className="flex items-center gap-2 px-2 py-1">
-          <span className="text-[13px] font-medium">{rig.model_name}</span>
+      {title ? <h1 className="min-w-0 truncate text-[18px] font-bold tracking-[-0.02em]">{title}</h1> : null}
 
-          <span className="font-mono text-[11px] text-muted">
-            {Object.keys(rig.bones).length} bones
-          </span>
-        </span>
-      ) : null}
+      {tabs}
 
       <div className="ml-auto flex items-center gap-1">
-        <IconButton label={dark ? "Light theme" : "Dark theme"} onClick={() => setDark((v) => !v)}>
+        <IconButton label={dark ? "Light theme" : "Dark theme"} onClick={toggleTheme}>
           {dark ? <Sun size={16} /> : <Moon size={16} />}
         </IconButton>
 

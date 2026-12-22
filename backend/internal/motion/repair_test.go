@@ -104,8 +104,8 @@ func TestFallbackPicksAPresetFromThePrompt(t *testing.T) {
 
 	plan := Fallback("please make it run fast", "run", 0.7, animation.LoopCycle, roles)
 
-	if len(plan.Moves) != 3 {
-		t.Fatalf("the run preset should have three moves, got %+v", plan.Moves)
+	if len(plan.Moves) != 5 {
+		t.Fatalf("the run preset should have five moves, got %+v", plan.Moves)
 	}
 
 	result, _ := Synthesize(plan, humanoid())

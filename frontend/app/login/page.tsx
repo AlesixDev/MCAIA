@@ -1,19 +1,22 @@
 "use client";
 
 import { useEffect } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { motion, useReducedMotion } from "motion/react";
 import { ArrowLeft } from "lucide-react";
 
 import { useSessionContext } from "@/lib/session-context";
 import { AuthForm } from "@/components/auth/auth-form";
+import { Mark } from "@/components/auth/mark";
+import { PixelWaves } from "@/components/creature/pixel-waves";
 
 export default function Page() {
-  const session = useSessionContext();
+  const { profile, pending, error, setError, login, register } = useSessionContext();
   const router = useRouter();
+  const reduced = useReducedMotion();
 
-  const signedIn = Boolean(session.profile);
+  const signedIn = Boolean(profile);
 
   useEffect(() => {
     if (!signedIn) {
@@ -24,34 +27,36 @@ export default function Page() {
   }, [router, signedIn]);
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-6 bg-canvas p-6">
+    <main className="relative isolate grid min-h-dvh place-items-center overflow-hidden bg-surface px-4 py-16">
+      <div className="absolute inset-0 -z-10">
+        <PixelWaves excited={pending} />
+      </div>
+
       <Link
         href="/"
-        className="flex items-center gap-1.5 text-[12px] text-muted transition-colors hover:text-body"
+        className="absolute left-4 top-4 flex h-9 items-center gap-2 rounded-lg px-3 text-[13.5px] text-muted transition-colors hover:bg-surface-sunken hover:text-body"
       >
-        <ArrowLeft size={14} />
-        Back to mcaia
+        <ArrowLeft size={15} />
+        Back to MCAIA
       </Link>
 
-      <div className="w-full max-w-[360px] rounded-2xl border border-line bg-surface p-5 shadow-panel">
-        <Image
-          src="/logo.png"
-          alt=""
-          width={56}
-          height={56}
-          priority
-          className="mx-auto mb-4 size-9 rounded-xl"
-        />
+      <motion.div
+        initial={reduced ? false : { opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ type: "spring", duration: 0.6, bounce: 0.2 }}
+        className="w-full max-w-[400px] rounded-xl bg-surface-raised p-6 shadow-panel ring-1 ring-line sm:p-7"
+      >
+        <Mark busy={pending} />
 
         <AuthForm
-          pending={session.pending}
-          error={session.error}
-          onModeChange={() => session.setError(null)}
+          pending={pending}
+          error={error}
+          onModeChange={() => setError(null)}
           onSubmit={(mode, credentials) =>
-            mode === "login" ? session.login(credentials) : session.register(credentials)
+            mode === "login" ? login(credentials) : register(credentials)
           }
         />
-      </div>
+      </motion.div>
     </main>
   );
 }

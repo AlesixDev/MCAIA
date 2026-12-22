@@ -11,12 +11,16 @@ export function ExportMenu({
   formats,
   disabled,
   align = "start",
+  primary = false,
+  side = "top",
   className,
   onExport,
 }: {
   formats: ExportFormat[];
   disabled?: boolean;
   align?: "start" | "end";
+  primary?: boolean;
+  side?: "top" | "bottom";
   className?: string;
   onExport: (format: string) => void;
 }) {
@@ -56,8 +60,8 @@ export function ExportMenu({
         disabled={disabled}
         onClick={() => setOpen((state) => !state)}
         className={cn(
-          "flex h-7 items-center gap-1.5 rounded-lg px-2.5 text-[12px] transition-colors disabled:opacity-50",
-          open ? "bg-surface-sunken text-body" : "text-muted hover:bg-surface-sunken hover:text-body",
+          "flex h-8 items-center gap-1.5 rounded-lg px-3 text-[13px] transition-colors disabled:opacity-50",
+          primary ? "bg-accent font-medium text-accent-foreground hover:opacity-90" : open ? "bg-surface-sunken text-body" : "text-muted hover:bg-surface-sunken hover:text-body",
         )}
       >
         <Download size={13} />
@@ -72,7 +76,8 @@ export function ExportMenu({
             exit={{ opacity: 0, y: 4, scale: 0.98 }}
             transition={{ duration: 0.16, ease: [0.16, 1, 0.3, 1] }}
             className={cn(
-              "absolute bottom-[calc(100%+6px)] z-50 w-[230px] overflow-hidden rounded-xl border border-line bg-surface-raised p-1 shadow-panel",
+              "absolute z-50 w-[230px] overflow-hidden rounded-xl border border-line bg-surface-raised p-1 shadow-panel",
+              side === "top" ? "bottom-[calc(100%+6px)]" : "top-[calc(100%+6px)]",
               align === "end" ? "right-0" : "left-0",
             )}
           >

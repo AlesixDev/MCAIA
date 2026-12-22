@@ -1,82 +1,77 @@
 "use client";
 
-import { Animation, Keyframe, Track } from "@/lib/api";
+import { type MotionValue, motion, useMotionValue, useTransform } from "motion/react";
+
+import { Animation, Track } from "@/lib/api";
 import { cn } from "@/lib/utils";
 
-const channels: Array<{ key: keyof Track; label: string; tone: string }> = [
-  { key: "rotation", label: "rot", tone: "bg-accent" },
-  { key: "position", label: "pos", tone: "bg-good" },
-  { key: "scale", label: "scl", tone: "bg-warn" },
+// Told apart by shape, since the palette has no hues.
+const channels: Array<{ key: keyof Track; label: string; mark: string }> = [
+  { key: "rotation", label: "Turn", mark: "rotate-45 rounded-[1.5px] bg-body" },
+  { key: "position", label: "Move", mark: "rounded-full bg-muted" },
+  { key: "scale", label: "Scale", mark: "rounded-[1px] ring-2 ring-inset ring-body" },
 ];
 
 function format(value: number) {
   return Number.isInteger(value) ? value.toString() : value.toFixed(2);
 }
 
-function Row({
-  label,
-  tone,
-  frames,
-  length,
+export function Timeline({
+  animation,
+  time,
 }: {
-  label: string;
-  tone: string;
-  frames: Keyframe[];
-  length: number;
+  animation: Animation;
+  time?: MotionValue<number>;
 }) {
-  return (
-    <div className="flex items-center gap-2">
-      <span className="w-6 shrink-0 font-mono text-[9.5px] uppercase text-muted">{label}</span>
-
-      <div className="relative h-5 flex-1">
-        <span className="absolute inset-x-0 top-1/2 h-px -translate-y-1/2 bg-line" />
-
-        {frames.map((frame, index) => (
-          <span
-            key={`${frame.time}-${index}`}
-            title={`${frame.time}s · ${frame.value.map(format).join(", ")}`}
-            style={{ left: `${Math.min(100, (frame.time / Math.max(length, 0.001)) * 100)}%` }}
-            className={cn(
-              "absolute top-1/2 size-[7px] -translate-x-1/2 -translate-y-1/2 rotate-45 rounded-[1.5px] ring-2 ring-surface-raised",
-              tone,
-            )}
-          />
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export function Timeline({ animation }: { animation: Animation }) {
-  const bones = Object.entries(animation.bones);
+  const still = useMotionValue(0);
+  const length = Math.max(animation.length, 0.001);
+  const left = useTransform(time ?? still, (value) => `${Math.min(100, (value / length) * 100)}%`);
 
   return (
-    <div className="flex flex-col gap-3">
-      {bones.map(([bone, track]) => (
-        <div key={bone} className="flex gap-3">
-          <span className="w-24 shrink-0 truncate pt-0.5 font-mono text-[11px] text-muted">
-            {bone}
-          </span>
+    <div className="grid gap-1">
+      {Object.entries(animation.bones).flatMap(([bone, track]) =>
+        channels.map(({ key, label, mark }) => {
+          const frames = track[key];
 
-          <div className="flex min-w-0 flex-1 flex-col">
-            {channels.map(({ key, label, tone }) => {
-              const frames = track[key];
+          if (!frames?.length) {
+            return null;
+          }
 
-              if (!frames?.length) {
-                return null;
-              }
+          return (
+            <div key={`${bone}-${key}`} className="flex items-center gap-2 text-[12px]">
+              <span className="w-[68px] shrink-0 truncate">{bone.replaceAll("_", " ")}</span>
+              <span className="w-9 shrink-0 text-muted">{label}</span>
 
-              return (
-                <Row key={key} label={label} tone={tone} frames={frames} length={animation.length} />
-              );
-            })}
-          </div>
-        </div>
-      ))}
+              <div className="flex h-7 min-w-0 flex-1 rounded-xs bg-surface-sunken px-2">
+                <div className="relative flex-1">
+                  {time ? (
+                    <motion.span
+                      style={{ left }}
+                      className="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-line-strong"
+                    />
+                  ) : null}
 
-      <div className="flex justify-between pl-[108px] font-mono text-[9.5px] text-muted">
-        <span>0.00s</span>
-        <span>{animation.length.toFixed(2)}s</span>
+                  {frames.map((frame, index) => (
+                    <span
+                      key={`${frame.time}-${index}`}
+                      title={`${frame.time}s: ${frame.value.map(format).join(", ")}`}
+                      style={{ left: `${Math.min(100, (frame.time / length) * 100)}%` }}
+                      className={cn(
+                        "absolute top-1/2 size-2 -translate-x-1/2 -translate-y-1/2",
+                        mark,
+                      )}
+                    />
+                  ))}
+                </div>
+              </div>
+            </div>
+          );
+        }),
+      )}
+
+      <div className="flex justify-between pl-[120px] pr-1 text-[12px] tabular-nums text-muted">
+        <span>0s</span>
+        <span>{Number(animation.length.toFixed(2))}s</span>
       </div>
     </div>
   );

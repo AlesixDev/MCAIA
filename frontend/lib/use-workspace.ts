@@ -14,6 +14,9 @@ import {
   Rig,
   api,
 } from "@/lib/api";
+import { Example, exampleAnimations } from "@/lib/examples";
+
+const PRACTICE_PAUSE_MS = 1400;
 
 export type Notice = {
   tone: "info" | "error" | "success";
@@ -57,10 +60,11 @@ function id() {
 }
 
 export function useWorkspace() {
-  const [health, setHealth] = useState<Health | null>(null);
+  const [health, setHealth] = useState<Health | null | undefined>(undefined);
   const [formats, setFormats] = useState<ExportFormat[]>([]);
   const [importers, setImporters] = useState<ImportFormat[]>([]);
   const [projects, setProjects] = useState<ProjectSummary[]>([]);
+  const [loaded, setLoaded] = useState(false);
   const [projectId, setProjectId] = useState<string | null>(null);
   const [rig, setRig] = useState<Rig | null>(null);
   const [animations, setAnimations] = useState<Animation[]>([]);
@@ -69,10 +73,10 @@ export function useWorkspace() {
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
 
-  const push = useCallback((message: DraftMessage<ChatMessage>) => {
+  const push = useCallback((message: DraftMessage<ChatMessage>, timestamp = stamp()) => {
     setMessages((current) => [
       ...current,
-      { ...message, id: id(), timestamp: stamp() } as ChatMessage,
+      { ...message, id: id(), timestamp } as ChatMessage,
     ]);
   }, []);
 
@@ -105,8 +109,18 @@ export function useWorkspace() {
       setProjects(result.projects);
     } catch (error) {
       report(error, false);
+    } finally {
+      setLoaded(true);
     }
   }, [report]);
+
+  const checkEngine = useCallback(async () => {
+    try {
+      setHealth(await api.health());
+    } catch {
+      setHealth(null);
+    }
+  }, []);
 
   const openProject = useCallback(
     async (target: string) => {
@@ -116,14 +130,27 @@ export function useWorkspace() {
         const result = await api.project(target);
 
         setProjectId(result.project.id);
-        setRig(result.rig);
+        setRig({ ...result.rig, model_name: result.project.name });
         setAnimations(result.animations ?? []);
         setSelected(result.animations?.[0]?.name ?? null);
         setMessages([]);
-        push({
-          kind: "system",
-          text: `${result.project.name} opened · ${result.project.bones} bones · ${result.project.animations.length} animations`,
-        });
+        for (const animation of result.animations ?? []) {
+          if (animation.description) {
+            push({ kind: "user", text: animation.description }, "");
+          }
+
+          push(
+            {
+              kind: "result",
+              text: animation.name,
+              animation,
+              warnings: [],
+              removed: 0,
+              engine: "",
+            },
+            "",
+          );
+        }
 
         return result.project.id;
       } catch (error) {
@@ -138,7 +165,7 @@ export function useWorkspace() {
   );
 
   useEffect(() => {
-    api.health().then(setHealth).catch(() => setHealth(null));
+    checkEngine();
     api
       .formats()
       .then((result) => {
@@ -148,7 +175,7 @@ export function useWorkspace() {
       .catch(() => setFormats([]));
 
     refreshProjects();
-  }, [refreshProjects]);
+  }, [checkEngine, refreshProjects]);
 
   const uploadModel = useCallback(
     async (files: File[]) => {
@@ -189,6 +216,34 @@ export function useWorkspace() {
     [push, refreshProjects, report],
   );
 
+  const loadExample = useCallback(
+    async (example: Example) => {
+      setBusy(true);
+
+      try {
+        const model = await api.exampleModel(example.id);
+        const { project } = await api.createProject([model]);
+
+        for (const animation of exampleAnimations) {
+          await api.saveAnimation(project.id, animation);
+        }
+
+        await refreshProjects();
+
+        return project.id;
+      } catch (error) {
+        report(error, false);
+
+        return null;
+      } finally {
+        setBusy(false);
+      }
+    },
+    [refreshProjects, report],
+  );
+
+  const practice = health?.status === "engine_unavailable";
+
   const generate = useCallback(
     async (params: GenerateParams) => {
       if (!projectId) {
@@ -200,7 +255,11 @@ export function useWorkspace() {
       push({ kind: "user", text: params.prompt });
 
       try {
-        const result = await api.generate(projectId, params);
+        const [result] = await Promise.all([
+          api.generate(projectId, { ...params, practice }),
+          // Presets answer at once, so leave time to see the creature think.
+          practice ? new Promise((resolve) => setTimeout(resolve, PRACTICE_PAUSE_MS)) : null,
+        ]);
 
         setAnimations((current) => [
           ...current.filter((item) => item.name !== result.animation.name),
@@ -224,7 +283,7 @@ export function useWorkspace() {
         setBusy(false);
       }
     },
-    [projectId, push, refreshProjects, report],
+    [practice, projectId, push, refreshProjects, report],
   );
 
   const removeAnimation = useCallback(
@@ -334,6 +393,7 @@ export function useWorkspace() {
     formats,
     importers,
     projects,
+    loaded,
     projectId,
     rig,
     animations,
@@ -342,12 +402,15 @@ export function useWorkspace() {
     current,
     namespace,
     busy,
+    practice,
     notice,
     setSelected,
     setNotice,
+    checkEngine,
     reset,
     openProject,
     uploadModel,
+    loadExample,
     generate,
     removeAnimation,
     removeProject,

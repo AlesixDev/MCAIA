@@ -14,6 +14,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
   useCallback,
+  useEffect,
   useLayoutEffect,
   useRef,
   useState,
@@ -27,7 +28,7 @@ import {
 const SUBMIT_ICON_SIZE = 17;
 const STOP_ICON_SIZE = 13;
 
-const MIN_ROWS = 1;
+const MIN_ROWS = 2;
 const MAX_ROWS = 8;
 const COUNTER_VISIBLE_RATIO = 0.8;
 const SPRING_DEFAULT: Transition = {
@@ -53,6 +54,7 @@ export type AIPromptInputProps = {
   attachments?: AIPromptAttachment[];
   children?: ReactNode;
   className?: string;
+  completions?: string[];
   disabled?: boolean;
   maxLength?: number;
   onAttach?: () => void;
@@ -81,6 +83,7 @@ const AIPromptInput = ({
   attachments = [],
   children,
   className,
+  completions = [],
   disabled = false,
   maxLength,
   onAttach,
@@ -127,6 +130,23 @@ const AIPromptInput = ({
     resize();
   }, [draft, resize]);
 
+  // The lines wrap differently once the width changes, so measure again.
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) {
+      return;
+    }
+    let width = textarea.clientWidth;
+    const observer = new ResizeObserver(() => {
+      if (textarea.clientWidth !== width) {
+        width = textarea.clientWidth;
+        resize();
+      }
+    });
+    observer.observe(textarea);
+    return () => observer.disconnect();
+  }, [resize]);
+
   const handleChange = (event: ChangeEvent<HTMLTextAreaElement>) => {
     const next = event.target.value;
     if (!isControlled) {
@@ -149,7 +169,31 @@ const AIPromptInput = ({
     }
   };
 
+  // Finishes the draft inline when it starts like a known prompt. Tab accepts it.
+  const typed = draft.toLowerCase();
+  const completion =
+    isFocused && !disabled && draft.trim().length > 1
+      ? completions.find(
+          (item) => item.length > draft.length && item.toLowerCase().startsWith(typed)
+        )
+      : undefined;
+
+  const accept = () => {
+    if (!completion) {
+      return;
+    }
+    if (!isControlled) {
+      setInternalValue(completion);
+    }
+    onValueChange?.(completion);
+  };
+
   const handleKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.key === "Tab" && !event.shiftKey && completion) {
+      event.preventDefault();
+      accept();
+      return;
+    }
     if (event.key === "Enter" && !event.shiftKey) {
       event.preventDefault();
       submit();
@@ -164,9 +208,9 @@ const AIPromptInput = ({
   return (
     <motion.div
       className={cn(
-        "relative w-full rounded-2xl border bg-background",
-        isFocused ? "border-foreground/40" : "border-border",
-        disabled && "opacity-60",
+        "relative w-full rounded-xl bg-surface-raised p-1.5 shadow-panel transition-shadow",
+        isFocused && "ring-1 ring-line-strong",
+        disabled && state !== "thinking" && "opacity-60",
         className
       )}
       layout={shouldReduceMotion ? false : "position"}
@@ -241,8 +285,22 @@ const AIPromptInput = ({
         )}
       </AnimatePresence>
 
+      <div className="relative">
+        {completion ? (
+          <p
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 overflow-hidden whitespace-pre-wrap px-4 pt-4 pb-2 text-[16px] leading-7"
+          >
+            <span className="invisible">{draft}</span>
+            <span className="text-faint">{completion.slice(draft.length)}</span>
+            <kbd className="ml-2 rounded-xs bg-surface-sunken px-1.5 py-0.5 font-sans text-[11.5px] text-muted">
+              Tab
+            </kbd>
+          </p>
+        ) : null}
+
       <textarea
-        className="max-h-64 w-full resize-none bg-transparent px-4 pt-3 pb-2 text-sm outline-none placeholder:text-muted-foreground"
+        className="relative block max-h-64 w-full resize-none bg-transparent px-4 pt-4 pb-2 text-[16px] leading-7 outline-none placeholder:text-muted-foreground"
         disabled={disabled}
         onBlur={() => setIsFocused(false)}
         onChange={handleChange}
@@ -253,9 +311,10 @@ const AIPromptInput = ({
         rows={MIN_ROWS}
         value={draft}
       />
+      </div>
 
-      <div className="flex items-center justify-between gap-2 px-2 pb-2">
-        <div className="flex min-w-0 items-center gap-1">
+      <div className="flex items-center justify-between gap-2 px-1.5 pb-1.5">
+        <div className="flex min-w-0 flex-wrap items-center gap-1.5">
           {onAttach ? (
             <button
               aria-label="Attach a file"
@@ -329,10 +388,10 @@ const AIPromptSubmit = ({
   <motion.button
     aria-label={isStreaming ? "Stop generating" : "Send message"}
     className={cn(
-      "flex size-9 items-center justify-center rounded-xl",
+      "flex size-10 items-center justify-center rounded-full",
       disabled
         ? "bg-surface-sunken text-muted-foreground"
-        : "bg-foreground text-background"
+        : "bg-accent text-accent-foreground"
     )}
     disabled={disabled}
     onClick={onClick}

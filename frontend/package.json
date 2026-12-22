@@ -10,15 +10,13 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
-    "@types/three": "^0.187.0",
     "clsx": "^2.1.1",
     "lucide-react": "^1.88.0",
     "motion": "^15.0.3",
     "next": "16.5.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "tailwind-merge": "^3.7.3",
-    "three": "^0.187.0"
+    "tailwind-merge": "^3.7.3"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",
