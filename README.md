@@ -1,5 +1,5 @@
 <div align="center">
-  <h1>mcaia</h1>
+  <h1>MCAIA</h1>
   <p><b>Animate Minecraft models by describing the motion, with a model that runs on your own machine.</b></p>
   <p>Drop in a Blockbench project, a glTF or an OBJ, say what you want it to do, and get keyframes back — validated against the rig, ready to open in Blockbench.</p>
   <sub>Go · Next.js · Ollama · nothing leaves your machine</sub>
@@ -7,6 +7,7 @@
     <a href="https://github.com/AlesixDev/MCAIA/actions/workflows/ci.yml"><img src="https://github.com/AlesixDev/MCAIA/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
     <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="MIT" /></a>
   </p>
+  <img src="./docs/screenshots/chat.png" alt="A model playing its walk cycle next to the chat that animates it" />
 </div>
 
 ## Features
@@ -33,13 +34,28 @@
 - Bedrock `.animation.json` and GeckoLib
 - Non-animatable source formats promoted so Blockbench actually shows the Animate tab
 
+**Interface**
+- Chat beside the model: each answer is a clip you can play, inspect keyframe by keyframe and export
+- The model is drawn flat from its own textures, from the front, at an angle or from the side
+- Three example models, ready to animate without importing anything
+- Practice mode when Ollama is not running: known moves such as walk, jump, wave or dance come from presets
+- Dark and light themes, on desktop and mobile
+
+| Home | Sign in |
+|---|---|
+| ![Home](./docs/screenshots/home.png) | ![Sign in](./docs/screenshots/sign-in.png) |
+
+| Light theme | Library |
+|---|---|
+| ![Light theme](./docs/screenshots/light.png) | ![Library](./docs/screenshots/library.png) |
+
 ## Getting started
 
 Requires **Go 1.26+**, **Node 20+** and an [Ollama](https://ollama.com) instance with a model pulled.
 
 ```sh
 git clone https://github.com/AlesixDev/MCAIA
-cd mcaia
+cd MCAIA
 ollama pull qwen3:14b
 ```
 
@@ -50,6 +66,8 @@ cd backend && make run
 ```sh
 cd frontend && npm install && npm run dev
 ```
+
+Without Ollama the interface still works in practice mode.
 
 The API listens on `127.0.0.1:8787` and the interface on `localhost:3000`.
 
@@ -135,8 +153,8 @@ Windows are what make a routine possible. Without them every move ran the whole 
 │   │   └── store/           # Projects and animations
 │   └── test/integration/    # Import, generate and export against a real database
 └── frontend/
-    ├── app/                 # Routes: welcome, project, inspector, library, login
-    ├── components/          # Shell, chat, 3D preview, primitives
+    ├── app/                 # Routes: home, project, library, login
+    ├── components/          # Shell, chat, creature, home, auth, primitives
     └── lib/                 # The only layer that talks to the API
 ```
 
@@ -211,9 +229,11 @@ Every push and pull request runs the same thing in CI: `gofmt`, `go vet`, `go bu
 | API | Go 1.26, `net/http` routing, SQLite |
 | Model | Ollama, structured output against a JSON schema |
 | Interface | Next.js 16 App Router, React 19, Tailwind v4 |
-| Preview | three.js, matching Blockbench's axis and sign conventions |
+| Preview | 2D canvas, matching Blockbench's axis and sign conventions |
 | Formats | Blockbench, Bedrock, GeckoLib, glTF, OBJ |
 
 ## License
 
 MIT — see [LICENSE](./LICENSE).
+
+`frontend/components/reactbits` comes from [React Bits](https://reactbits.dev), under MIT with the Commons Clause.
