@@ -13,7 +13,7 @@ export function NoticeBar({ notice, onDismiss }: { notice: Notice; onDismiss: ()
   return (
     <div
       className={cn(
-        "flex items-start gap-3 rounded-sm border px-3 py-2 text-[12px] animate-rise-in",
+        "flex items-start gap-3 rounded-lg border px-3 py-2 text-[12px] animate-rise-in",
         tones[notice.tone],
       )}
     >
@@ -32,7 +32,7 @@ export function NoticeBar({ notice, onDismiss }: { notice: Notice; onDismiss: ()
       </div>
 
       <button onClick={onDismiss} className="text-[11px] opacity-70 hover:opacity-100">
-        cerrar
+        Dismiss
       </button>
     </div>
   );

@@ -4,13 +4,14 @@ import { motion } from "motion/react";
 import { Trash2, X } from "lucide-react";
 
 import { Animation, ExportFormat, Rig } from "@/lib/api";
+import { loopLabels } from "@/lib/format";
 import { cn } from "@/lib/utils";
 import { ExportMenu } from "@/components/chat/export-menu";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <section className="flex flex-col gap-2">
-      <h3 className="text-[11px] font-medium uppercase tracking-[0.09em] text-faint">{title}</h3>
+      <h3 className="text-[13px] font-semibold">{title}</h3>
 
       {children}
     </section>
@@ -85,12 +86,12 @@ export function Inspector({
       initial={{ opacity: 0, x: 24 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
-      className="flex h-full w-[300px] shrink-0 flex-col border-l border-line bg-surface"
+      className="flex h-full w-[300px] shrink-0 flex-col bg-surface-raised"
     >
       <div className="flex h-[52px] items-center gap-2 px-4">
         <span className="truncate text-[13px] font-medium">{rig.model_name}</span>
 
-        <span className="font-mono text-[11px] text-muted">
+        <span className="text-[12.5px] text-muted">
           {Object.keys(rig.bones).length} bones
         </span>
 
@@ -108,7 +109,7 @@ export function Inspector({
           <RigTree rig={rig} animated={animatedBones} />
         </Section>
 
-        <Section title={`Animations · ${animations.length}`}>
+        <Section title={"Animations"}>
           {animations.length === 0 ? (
             <p className="text-[12px] text-muted">Nothing here yet.</p>
           ) : (
@@ -125,9 +126,9 @@ export function Inspector({
                     <div className="min-w-0 flex-1">
                       <p className="truncate font-mono text-[12px] text-body">{item.name}</p>
 
-                      <p className="text-[10.5px] text-muted">
+                      <p className="text-[12px] text-muted">
                         {item.length.toFixed(2)}s · {Object.keys(item.bones).length} bones ·{" "}
-                        {item.loop}
+                        {loopLabels[item.loop]}
                       </p>
                     </div>
 
@@ -149,8 +150,8 @@ export function Inspector({
         </Section>
       </div>
 
-      <div className="flex items-center justify-between gap-2 border-t border-line px-3 py-2.5">
-        <span className="truncate font-mono text-[10.5px] text-muted">{namespace}</span>
+      <div className="flex items-center justify-between gap-2 px-3 py-2.5">
+        <span className="text-[12.5px] text-muted">All animations</span>
 
         <ExportMenu
           formats={formats}

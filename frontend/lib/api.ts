@@ -209,6 +209,27 @@ export const api = {
     });
   },
 
+  exampleRig: async (id: string) => {
+    const response = await fetch(`/examples/${id}.rig.json`);
+
+    if (!response.ok) {
+      throw new ApiError("Could not load the example", null);
+    }
+
+    return (await response.json()) as Rig;
+  },
+
+  exampleModel: async (id: string) => {
+    const filename = `${id}.bbmodel`;
+    const response = await fetch(`/examples/${filename}`);
+
+    if (!response.ok) {
+      throw new ApiError("Could not load the example", null);
+    }
+
+    return new File([await response.blob()], filename);
+  },
+
   project: (id: string) =>
     request<{ project: ProjectSummary; rig: Rig; animations: Animation[] }>(
       `/api/v1/projects/${id}`,
@@ -234,6 +255,7 @@ export const api = {
       style?: string;
       fps?: number;
       optimize?: boolean;
+      practice?: boolean;
     },
   ) =>
     request<GenerateOutput>(`/api/v1/projects/${id}/animations/generate`, {

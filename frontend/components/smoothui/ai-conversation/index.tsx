@@ -33,6 +33,7 @@ const AIConversation = ({
   const shouldReduceMotion = useReducedMotion();
   const viewportRef = useRef<HTMLDivElement | null>(null);
   const [isPinned, setIsPinned] = useState(true);
+  const lastTop = useRef(0);
 
   const measure = useCallback(() => {
     const viewport = viewportRef.current;
@@ -41,7 +42,16 @@ const AIConversation = ({
     }
     const distance =
       viewport.scrollHeight - viewport.scrollTop - viewport.clientHeight;
-    setIsPinned(distance <= BOTTOM_THRESHOLD_PX);
+    // Only scrolling up lets go of the bottom, not a smooth scroll on its way down.
+    const movedUp = viewport.scrollTop < lastTop.current;
+
+    lastTop.current = viewport.scrollTop;
+
+    if (distance <= BOTTOM_THRESHOLD_PX) {
+      setIsPinned(true);
+    } else if (movedUp) {
+      setIsPinned(false);
+    }
   }, []);
 
   const scrollToBottom = useCallback((behavior: ScrollBehavior) => {
@@ -68,12 +78,16 @@ const AIConversation = ({
     if (!viewport) {
       return;
     }
-    const observer = new ResizeObserver(measure);
+    const observer = new ResizeObserver(() => {
+      if (isPinned) {
+        scrollToBottom("auto");
+      }
+    });
     for (const child of Array.from(viewport.children)) {
       observer.observe(child);
     }
     return () => observer.disconnect();
-  }, [measure]);
+  }, [isPinned, scrollToBottom]);
 
   return (
     <div className={cn("relative min-h-0 w-full", className)}>

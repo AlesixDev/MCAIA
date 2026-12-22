@@ -144,12 +144,13 @@ const AIMessage = ({
 
       {avatar ? <div className="mt-0.5 shrink-0">{avatar}</div> : null}
 
-      <div className={cn("flex min-w-0 flex-col gap-1", isUser && "items-end")}>
+      <div className={cn("flex min-w-0 flex-col gap-1", isUser && "items-end", !bubble && "flex-1")}>
         <div
           className={cn(
-            "w-fit max-w-prose text-sm leading-relaxed",
-            bubble && "rounded-2xl px-3.5 py-2.5",
-            bubble && isUser && "rounded-br-md bg-foreground text-background",
+            "text-sm leading-relaxed",
+            bubble ? "w-fit max-w-prose text-[15px]" : "w-full",
+            bubble && "rounded-lg px-4 py-2.5",
+            bubble && isUser && "rounded-br-xs bg-surface-sunken text-foreground",
             bubble && !isUser && "rounded-bl-md bg-surface-sunken text-foreground",
             !bubble && "text-foreground"
           )}
